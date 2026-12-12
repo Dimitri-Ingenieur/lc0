@@ -56,23 +56,55 @@ rocm-smi --showpower --showclocks --showtemp   # während eines Benchmarks
 - AMD Instinct MI50 oder MI60 (gfx906)
 - ROCm 6.3.x (getestet mit 6.3.3 auf Ubuntu 24.04 Noble)
 - Build-Tools: `meson` (≥1.3), `ninja-build`, `pkg-config`, `build-essential`
-- ROCm-Pakete: `rocm-hip-sdk`, `rocblas`, `hipblas`, `miopen-hip`, `rocminfo`
+- ROCm-Pakete: `rocm-hip-sdk`, `rocblas`, `hipblas`, `rocminfo`; nur für
+  `-Drocm=true` zusätzlich `miopen-hip-dev`
 
 ## Build
 
 ```bash
-git clone --recurse-submodules https://github.com/Dimitri-Ingenieur/lc0.git
+git clone https://github.com/Dimitri-Ingenieur/lc0.git
 cd lc0
+BUILDDIR=build/amd scripts/build_hip.sh
+```
+
+Das baut das empfohlene HIP-Backend für gfx906 im Release-Modus (GPU-Code mit
+`-O3`, Host-Code mit `-march=native`, also für die CPU des Build-Rechners).
+
+Zum Vergleich lässt sich das ROCm-Backend dazubauen:
+
+```bash
 BUILDDIR=build/amd scripts/build_hip.sh -Drocm=true
 ```
 
-Ohne `-Drocm=true` wird nur das HIP-Backend gebaut (MIOpen nicht nötig).
+Fehlt dafür MIOpen, bricht meson mit einer Fehlermeldung ab. Standard-Backend
+bleibt auch dann `hip-auto` (wählt auf gfx906 `hip-fp16`).
 
-## Test
+## Starten mit BT4
+
+```bash
+./build/amd/lc0 --backend=hip-fp16 --weights=/pfad/zu/BT4-network.pb.gz \
+  --minibatch-size=256 --threads=2 --backend-opts=opt_batch=256
+```
+
+In einer Schach-GUI: `Backend=hip-fp16`, `MinibatchSize=256`, `Threads=2`,
+`BackendOptions=opt_batch=256`.
+
+- Ohne `MinibatchSize` nimmt das HIP-Backend für BT4 auf der MI50 nur 30
+  (Heuristik: 60 CUs / 2), das lastet die Karte bei Weitem nicht aus.
+- `opt_batch=256` zeichnet die HIP-Graphs für alle Batchgrößen bis 256 schon
+  beim Laden auf: der Start dauert etwas länger, dafür gibt es in den ersten
+  Zügen keine Verzögerungen durch nachträgliches Aufzeichnen.
+- Für schnelle Bedenkzeiten sind kleinere Batches oft spielstärker, obwohl die
+  nps sinken; `scripts/tune_hip.sh /pfad/zu/BT4-network.pb.gz` misst
+  Batchgrößen, `multi_stream=true` mit 3 Threads usw. und gibt lc0s Empfehlung
+  je Bedenkzeit aus.
+
+Benchmark mit denselben Einstellungen:
 
 ```bash
 ./build/amd/lc0 benchmark --backend=hip-fp16 \
-  --weights=/pfad/zu/BT4-network.pb.gz --minibatch-size=256 --threads=2
+  --weights=/pfad/zu/BT4-network.pb.gz --minibatch-size=256 --threads=2 \
+  --backend-opts=opt_batch=256
 ```
 
 ## Credits
@@ -83,4 +115,4 @@ Ohne `-Drocm=true` wird nur das HIP-Backend gebaut (MIOpen nicht nötig).
 
 ## Lizenz
 
-Wie LC0: GPL v3 (siehe [LICENSE](LICENSE)).
+Wie LC0: GPL v3 (siehe [COPYING](COPYING)).

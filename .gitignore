@@ -20,3 +20,4 @@ xcuserdata
 compile_flags.txt
 .vscode
 .mesonpy*
+tune-hip-*/

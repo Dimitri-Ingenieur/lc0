@@ -1273,8 +1273,10 @@ std::unique_ptr<Network> MakeRocmNetworkAuto(
   return MakeRocmNetwork<float>(weights, options);
 }
 
-REGISTER_NETWORK("rocm-auto", MakeRocmNetworkAuto, 115)
-REGISTER_NETWORK("rocm", MakeRocmNetwork<float>, 110)
-REGISTER_NETWORK("rocm-fp16", MakeRocmNetwork<half>, 105)
+// Below the hip backends (hip-auto is 104): when both are built, hip-auto stays
+// the default, as it is the faster one on gfx906 (see README-gfx906.md).
+REGISTER_NETWORK("rocm-auto", MakeRocmNetworkAuto, 99)
+REGISTER_NETWORK("rocm", MakeRocmNetwork<float>, 98)
+REGISTER_NETWORK("rocm-fp16", MakeRocmNetwork<half>, 97)
 
 }  // namespace lczero

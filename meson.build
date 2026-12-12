@@ -405,12 +405,14 @@ if get_option('build_backends')
   ## ~~~~~
   ## ROCm
   ## ~~~~~
+  # With -Drocm=true a missing library stops the configuration, instead of
+  # leaving the backend out without a word.
   rocm_libdirs = get_option('hip_libdirs')
-  rocblas_lib = cc.find_library('rocblas', dirs: rocm_libdirs, required: false)
+  rocblas_lib = cc.find_library('rocblas', dirs: rocm_libdirs, required: get_option('rocm'))
   hipblas_lib = cc.find_library('hipblas', dirs: rocm_libdirs, required: false)
-  miopen_lib = cc.find_library('MIOpen', dirs: rocm_libdirs, required: false)
-  amdhip_lib = cc.find_library('amdhip64', dirs: rocm_libdirs, required: false)
-  hipcc = find_program('hipcc', '/opt/rocm/bin/hipcc', required: false)
+  miopen_lib = cc.find_library('MIOpen', dirs: rocm_libdirs, required: get_option('rocm'))
+  amdhip_lib = cc.find_library('amdhip64', dirs: rocm_libdirs, required: get_option('rocm'))
+  hipcc = find_program('hipcc', '/opt/rocm/bin/hipcc', required: get_option('rocm'))
 
   if get_option('rocm') and rocblas_lib.found() and amdhip_lib.found() and miopen_lib.found() and hipcc.found()
     deps += [rocblas_lib, hipblas_lib, amdhip_lib, miopen_lib]
