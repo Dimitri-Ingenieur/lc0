@@ -174,7 +174,7 @@ ninja -C build-hip
 ```
 Then select the backend at runtime with `--backend=hip` (or `hip-fp16` for the half-precision path). The HIP backends have been validated on Linux with ROCm on gfx90a (CDNA2) and gfx1100 (RDNA3).
 
-`scripts/build_hip.sh` wraps these steps: it builds into `build/hip-<gfx>`, uses ROCm from `/opt/rocm` (or `ROCM_PATH`) or else the ROCm packages of the distribution, and passes any extra arguments on to meson. It builds for gfx906 unless `AMD_GFX` says otherwise. `scripts/tune_hip.sh <network file>` then measures the network throughput per batch size and the search speed for several batch sizes, thread counts and backend options, and prints the fastest settings.
+`scripts/build_hip.sh` wraps these steps: it builds into `build/hip-<gfx>`, uses ROCm from `/opt/rocm` (or `ROCM_PATH`) or else the ROCm packages of the distribution, and passes any extra arguments on to meson. It builds for gfx906 unless `AMD_GFX` says otherwise. `scripts/tune_hip.sh <network file>...` then measures, for each network given, the network throughput per batch size and the search speed for several batch sizes, thread counts and backend options, and prints the fastest settings. It finds the lc0 binary in `build/hip-<gfx>`, `build/amd` or `build/release`; another one can be given as last argument.
 
 #### Radeon Instinct MI50 / MI60, Radeon VII (gfx906)
 

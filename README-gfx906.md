@@ -97,7 +97,9 @@ In einer Schach-GUI: `Backend=hip-fp16`, `MinibatchSize=256`, `Threads=2`,
 - Für schnelle Bedenkzeiten sind kleinere Batches oft spielstärker, obwohl die
   nps sinken; `scripts/tune_hip.sh /pfad/zu/BT4-network.pb.gz` misst
   Batchgrößen, `multi_stream=true` mit 3 Threads usw. und gibt lc0s Empfehlung
-  je Bedenkzeit aus.
+  je Bedenkzeit aus. Es nimmt auch mehrere Netze nacheinander
+  (`scripts/tune_hip.sh netz1.pb.gz netz2.pb.gz`) und findet
+  `build/amd/lc0` selbst; ein anderes lc0 kann als letztes Argument folgen.
 
 Benchmark mit denselben Einstellungen:
 

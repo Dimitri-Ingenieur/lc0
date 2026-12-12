@@ -72,4 +72,4 @@ fi
 
 echo
 echo "Built ${BUILDDIR}/lc0. It picks the hip-fp16 backend on its own;"
-echo "scripts/tune_hip.sh <network file> measures the best settings."
+echo "scripts/tune_hip.sh <network file>... measures the best settings."
